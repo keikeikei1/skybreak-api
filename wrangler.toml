@@ -1,0 +1,10 @@
+name = "skybreak-api"
+main = "src/index.js"
+compatibility_date = "2026-11-30"
+workers_dev = true
+
+# D1 绑定：先跑 `wrangler d1 create skybreak`，把返回的 database_id 填到下面
+[[d1_databases]]
+binding = "DB"
+database_name = "skybreak"
+database_id = ""
