@@ -71,3 +71,36 @@ CREATE TABLE IF NOT EXISTS rate_limits (
   count INTEGER NOT NULL DEFAULT 1,
   PRIMARY KEY (key, window_start)
 );
+
+-- ===== 多游戏通用表（migrations/0001_multi_game.sql） =====
+
+-- 通用云存档：一行一个账号一个游戏。
+CREATE TABLE IF NOT EXISTS game_saves (
+  game_id TEXT NOT NULL,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  save_json TEXT NOT NULL,
+  rev INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  device_id TEXT NOT NULL,
+  PRIMARY KEY (game_id, user_id)
+);
+
+-- 通用成绩：一行一条，排行榜按 game_id+board 算。
+CREATE TABLE IF NOT EXISTS scores (
+  id TEXT PRIMARY KEY,
+  game_id TEXT NOT NULL,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  board TEXT NOT NULL,
+  score REAL NOT NULL,
+  meta_json TEXT,
+  week TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_scores_board
+  ON scores(game_id, board, score DESC, created_at ASC);
+CREATE INDEX IF NOT EXISTS idx_scores_board_asc
+  ON scores(game_id, board, score ASC, created_at ASC);
+CREATE INDEX IF NOT EXISTS idx_scores_week
+  ON scores(game_id, board, week, score DESC, created_at ASC);
+CREATE INDEX IF NOT EXISTS idx_scores_user
+  ON scores(game_id, user_id, created_at DESC);
