@@ -1,4 +1,4 @@
--- skybreak D1 建表（阶段 1：只建表，不写数据）
+-- skybreak D1 建表（与线上真实结构同步，2026-12-16 核对）
 -- 执行：wrangler d1 execute skybreak --file=schema.sql
 
 -- 用户：一行一个账号。无密码登录，所以没有密码字段。
@@ -52,12 +52,17 @@ CREATE TABLE IF NOT EXISTS runs (
   scrap INTEGER NOT NULL,
   week TEXT NOT NULL,
   verified INTEGER NOT NULL DEFAULT 1,
-  created_at INTEGER NOT NULL
+  created_at INTEGER NOT NULL,
+  death_wave INTEGER,
+  upgrades TEXT,
+  revived INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_runs_user ON runs(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_runs_kills ON runs(week, kills DESC);
 CREATE INDEX IF NOT EXISTS idx_runs_survival ON runs(week, survived_sec DESC);
 CREATE INDEX IF NOT EXISTS idx_runs_boss ON runs(week, boss_kills DESC);
+CREATE INDEX IF NOT EXISTS idx_runs_scrap ON runs(week, scrap DESC);
+CREATE INDEX IF NOT EXISTS idx_runs_death_wave ON runs(death_wave);
 
 -- 限流计数器：按邮箱/IP/窗口记数，窗口过期即删。
 CREATE TABLE IF NOT EXISTS rate_limits (
